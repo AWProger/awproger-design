@@ -1,0 +1,17 @@
+AWProger Design 2.4.0 для Codex
+
+1. Распакуйте архив. Скопируйте папку awproger-design целиком в каталог навыков. Если такая папка уже существует, сначала сохраните её копию.
+Windows    %USERPROFILE%\.codex\skills
+macOS и Linux    ~/.codex/skills
+При заданном CODEX_HOME используйте его подкаталог skills.
+2. Проверьте путь .codex/skills/awproger-design/SKILL.md без двойной вложенности.
+3. Перезапустите Codex, откройте новый чат и напишите
+$awproger-design Проверь дизайн главной страницы и предложи улучшения без изменения файлов.
+
+Демо открываются из animations/index.html и components/index.html.
+Правила работают без дополнительных пакетов. Профили автора исключены. Для своего проекта используйте projects/index.md.
+
+Дополнительно для автоматических проверок нужны Python 3.10+, Node.js LTS и браузеры. Из папки навыка сначала запустите python -B tests/check.py. Зависимости Node установите отдельно вне папки навыка в каталоге инструментов, подключив его node_modules через NODE_PATH.
+npm install playwright axe-core web-vitals
+npx playwright install chromium firefox webkit
+Для отдельных сценариев нужны Google Chrome и Windows PowerShell.

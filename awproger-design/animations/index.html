@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Живой рельеф / AWProger</title>
+<link rel="stylesheet" href="atlas.css">
+<script defer src="motion.js"></script>
+<script defer src="states.js"></script>
+<script defer src="terrain.js"></script>
+<body>
+<canvas id="terrain" aria-hidden="true"></canvas>
+<header><div class="row">
+<a class="brand" href="#top"><svg viewBox="0 0 42 30" width="40" aria-hidden="true"><path d="M2 26 14 5l12 21L39 4M10 26l4-7 4 7M23 5l4 7 4-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/></svg>AWProger</a>
+<nav aria-label="Примеры"><a href="#scene">График</a><a href="#editor">Редактор</a><a href="#pixels">Виджеты</a></nav>
+<button id="effects" aria-pressed="true">Эффекты <i></i></button>
+</div><div id="trace"></div></header>
+<main id="top">
+<div class="intro">
+<div id="preset" role="status">01 / Золотой час</div>
+<h1>Живой <em>рельеф</em></h1>
+<p>Проведите по волнам света или смените пейзаж. При прокрутке фон затихает, уступая место графику.</p>
+<button class="primary" id="next">Сменить пейзаж <span aria-hidden="true">↗</span></button>
+</div>
+<section id="scene">
+<div class="row caption"><b>Демоотчёт</b><nav aria-label="Период отчёта"><button id="week">Неделя</button><button id="month">Месяц</button></nav></div>
+<div class="row plot">
+<div><h2 id="title">События за неделю</h2><strong id="number">124</strong><p><button class="primary" id="redraw">Добавить 10 событий <span aria-hidden="true">↗</span></button></p></div>
+<svg id="line" viewBox="0 0 320 140" role="img" aria-label="Динамика событий">
+<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path id="area" fill="url(#fade)"/><g id="marker" fill="currentColor"><circle cx="279" cy="39" r="34" opacity=".12"/><circle cx="279" cy="39" r="8"/></g>
+<path id="chart" d="M4 128 L48 77 L92 90 L150 42 L205 68 L279 39 L316 8" stroke="currentColor" fill="none" stroke-width="4" stroke-linejoin="round"/>
+</svg>
+</div>
+
+</section>
+
+<section id="editor">
+<div class="row"><h2>Локальная заметка</h2><button aria-expanded="false" id="toggle" aria-controls="panel">Редактор <span id="plus" aria-hidden="true">+</span></button></div>
+<div id="panel" hidden>
+<label>Название отчёта<input id="note" value="Пробный отчёт"></label>
+<button id="save">Сохранить в памяти</button> <span role="status" id="result"></span>
+</div>
+<p>Запись действует до обновления страницы. Переключение периода сохраняет введённое название.</p>
+</section>
+<section id="export">
+<div class="row"><h2>Подготовка отчёта</h2><button id="load" aria-describedby="timing">Собрать отчёт</button></div>
+<p id="timing">Демонстрация, 4 секунды. Данные остаются в этом окне.</p>
+<div class="progress-head"><b role="status" id="status">Можно начать</b><span id="percent">0%</span></div>
+<progress id="progress" aria-label="Подготовка отчёта" value="0" max="100"></progress>
+<ol id="steps"><li>Сбор событий <span>Ожидание</span></li><li>Построение графика <span>Ожидание</span></li><li>Сводка <span>Ожидание</span></li></ol>
+</section>
+<section id="pixels">
+<div class="row"><h2>Виджеты отчёта</h2><button id="scatter">Сменить вид</button></div>
+<p>Переключайтесь между сводкой и деталями выбранного периода.</p>
+<div class="preview">
+<canvas id="dust" aria-hidden="true"></canvas>
+<div id="hud">
+<div class="row"><b id="mode" role="status">Сводка</b><span id="period"></span></div>
+<div class="row" id="readout"><div><small>Всего событий</small><strong id="total"></strong></div>
+<svg viewBox="0 0 320 140" aria-hidden="true"><path id="spark" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></div>
+<div id="detail" inert><div class="row"><span>Исходные события</span><b id="base"></b></div><div class="row"><span>Добавлено</span><b id="added"></b></div><div class="row"><span>Итого</span><b id="sum"></b></div></div>
+</div></div></section></main><script defer src="dust.js"></script>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+const $=id=>document.getElementById(id), m=AWMotion;
+m.speed($('trace'));
+$('effects').onclick=e=>{
+ const enabled=e.currentTarget.getAttribute('aria-pressed')!=='true';
+ e.currentTarget.setAttribute('aria-pressed',enabled); m.enable(enabled);
+};
+const saved=new Map(), extra=[0,0];
+const period=()=>Number(location.hash==='#month');
+const total=()=>[124,508][period()]+extra[period()];
+function refresh(){
+ const n=period(),value=total();
+ m.count($('number'),value);
+ $('period').textContent=n?'Месяц':'Неделя';
+ $('total').textContent=$('sum').textContent=value;
+ $('base').textContent=value-extra[n];
+ $('added').textContent=extra[n];
+ $('spark').setAttribute('d',$('chart').getAttribute('d'));
+ $('line').setAttribute('aria-label','События за '+(n?'месяц':'неделю')+', всего '+value);
+}
+document.querySelectorAll('header a').forEach(a=>a.onclick=e=>{
+ e.preventDefault();
+ const section=document.querySelector(a.hash);
+ section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView();
+});
+function route(){
+ const month=location.hash==='#month';
+ $('week').toggleAttribute('aria-current',!month); $('month').toggleAttribute('aria-current',month);
+ $(month?'month':'week').setAttribute('aria-current','page');
+ $('title').textContent=month?'События за месяц':'События за неделю';
+ $('chart').setAttribute('d',month?'M4 124 L48 95 L92 102 L150 75 L205 16 L279 39 L316 21':'M4 128 L48 77 L92 90 L150 42 L205 68 L279 39 L316 8');
+ $('area').setAttribute('d',$('chart').getAttribute('d')+' L316 140 H4 Z'); if(saved.has(month)) $('title').textContent=saved.get(month);
+ refresh();
+ m.play($('line'),[{opacity:.55},{opacity:1}]);
+}
+for(const id of ['week','month']) $(id).onclick=()=>{if(period()===Number(id==='month'))return;history.pushState(null,'','#'+id);route();};
+onpopstate=route;
+route();
+$('redraw').onclick=()=>{m.shimmer($('redraw'));extra[period()]+=10;refresh();m.play($('marker'),[{opacity:.35},{opacity:1}]);};
+$('toggle').onclick=e=>{
+ m.reveal($('toggle'),$('panel'),e);
+ if($('toggle').getAttribute('aria-expanded')==='true') m.sequence($('panel').children);
+ const end=$('toggle').getAttribute('aria-expanded')==='true'?45:0;
+ m.play($('plus'),[{transform:'rotate('+(45-end)+'deg)'},{transform:'rotate('+end+'deg)'}]);
+};
+$('save').onclick=()=>{
+ saved.set(location.hash==='#month',$('note').value);
+ $('title').textContent=$('note').value;
+ $('result').textContent='✓ Сохранено'; m.success($('save'));
+};
+const load=$('load'),steps=[...document.querySelectorAll('#steps span')];
+load.onclick=()=>{
+ if(load.getAttribute('aria-disabled')==='true')return;
+ load.setAttribute('aria-disabled','true');
+ const start=performance.now(),count=total(),label=period()?'месяц':'неделю';
+ let stage=-1;
+ function update(){
+  const elapsed=performance.now()-start, pct=Math.min(100,Math.floor(elapsed/40));
+  const active=pct<30?0:pct<75?1:pct<100?2:3;
+  $('progress').value=pct;$('percent').textContent=pct+'%';
+  if(stage!==active){
+   stage=active;
+   steps.forEach((s,i)=>{
+    s.textContent=i<stage?'Готово':i===stage?'В работе':'Ожидание';
+    s.parentElement.dataset.state=i<stage?'done':i===stage?'active':'pending';
+   });
+   $('status').textContent=['Шаг 1 из 3. Сбор событий','Шаг 2 из 3. График','Шаг 3 из 3. Сводка','Готово. За '+label+' - '+count][stage];
+  }
+  if(pct===100){load.removeAttribute('aria-disabled');return}
+  setTimeout(update,m.active()?80:400);
+ }
+ update();
+};
+});
+</script>
+</html>

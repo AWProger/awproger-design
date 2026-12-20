@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Студия обложек | AWProger Design</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="aw" data-theme="dark">
+<header class="bar">
+  <a href="#studio" class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M1 25 13 5l6 10 4-7 8 17H1Z" fill="currentColor"/><path d="m10 25 6-10 6 10" fill="var(--aw-bg)"/></svg>AW / Studio</a>
+  <nav aria-label="Разделы" data-ui="navigation"><a href="#shop">Магазин</a><a href="#stats">Отчёт</a></nav>
+  <label data-ui="switch"><input id="theme" type="checkbox" role="switch" checked>Тёмная тема</label>
+</header>
+<div class="frame">
+<aside data-ui="sidebar">
+  <details open><summary>Мастерская</summary>
+    <nav aria-label="Мастерская">
+      <a href="#studio">Обложка</a><a href="#shop">Коллекция</a><a href="#basket">Корзина</a>
+      <a href="#account">Профиль</a><a href="#stats">Загрузки</a>
+    </nav>
+  </details>
+  <small>Локальный пример<br>Данные учебные</small>
+</aside>
+<main>
+<section id="studio" data-ui="demo">
+  <h1>Студия обложек</h1>
+  <p>Соберите пейзаж для своего канала. Выберите рисунок и настройте высоту солнца.</p>
+  <div class="scene" data-light data-ui="background">
+    <canvas data-particles data-ui="particles" aria-hidden="true"></canvas>
+    <svg viewBox="0 0 720 236" role="img" aria-labelledby="landscape">
+      <title id="landscape">Хребет на закате</title>
+      <circle id="sun" cx="500" cy="80" r="47" fill="#ffca70"/>
+      <path id="far" fill="#a16ac5" d="M0 163 130 46 230 149 340 75 406 128 529 101 620 42 720 126V236H0Z"/>
+      <path id="ridge" fill="#413669" d="M0 193 180 82 326 178 450 98 580 182 720 89V236H0Z"/>
+      <path fill="#171930" d="M0 158 220 201 380 155 550 203 720 141V236H0Z"/>
+      <path fill="none" stroke="#f1b777" stroke-width="2" d="m0 203 220 22 159-27 154 25 187-37"/>
+      <text x="16" y="222" fill="white" font-size="18" id="signature"></text>
+    </svg>
+  </div>
+  <div class="row" data-ui="gallery" role="group" aria-label="Пейзаж">
+    <button type="button" data-view="0" aria-pressed="true">Хребет</button>
+    <button type="button" data-view="1" aria-pressed="false">Дюны</button>
+    <label data-ui="slider">Высота солнца <input id="height" type="range" min="0" max="100" value="60"><output for="height">60</output></label>
+  </div>
+</section>
+<section id="shop" data-ui="shop">
+  <h2>Коллекция</h2>
+  <div class="row">
+    <label data-ui="search">Поиск <input type="search" placeholder="Название" id="query"></label>
+    <label data-ui="select">Формат <select id="format"><option value="">Все</option><option>SVG</option><option>PNG</option></select></label>
+  </div>
+  <div class="products">
+    <article data-ui="product" data-price="120" data-format="SVG">
+      <svg viewBox="0 0 200 112" aria-hidden="true"><rect width="200" height="112" fill="#5b3a7b"/><circle cx="130" cy="43" r="24" fill="#ffca70"/><path d="M0 80 60 24 99 74 150 50 200 89V112H0" fill="#b178db"/><path d="M0 71 86 103 160 60 200 87V112H0" fill="#1d1933"/></svg>
+      <div><h3>Хребет</h3><small>SVG / 120 ₽</small><button type="button" aria-label="В корзину Хребет">В корзину</button></div>
+    </article>
+    <article data-ui="product" data-price="80" data-format="PNG">
+      <svg viewBox="0 0 200 112" aria-hidden="true"><rect width="200" height="112" fill="#345973"/><circle cx="75" cy="46" r="26" fill="#ffca70"/><path d="M0 50 Q75 100 200 40V112H0" fill="#d68360"/><path d="M0 100 Q95 40 200 100V112H0" fill="#502e49"/></svg>
+      <div><h3>Дюны</h3><small>PNG / 80 ₽</small><button type="button" aria-label="В корзину Дюны">В корзину</button></div>
+    </article>
+  </div>
+  <p id="empty" hidden>Нет совпадений. <button type="button" id="reset">Сбросить фильтры</button></p>
+  <fieldset data-ui="plans"><legend>Лицензия</legend>
+    <div class="row" data-ui="radio">
+      <label><input name="plan" type="radio" value="1" checked>Личная</label>
+      <label><input name="plan" type="radio" value="2">Для бизнеса / двойная цена</label>
+      <span data-ui="tooltip"><button type="button" aria-describedby="hint">О лицензии</button>
+        <span id="hint" role="tooltip">Для рекламы выберите лицензию для бизнеса.</span></span>
+    </div>
+  </fieldset>
+  <div class="row" id="basket"><strong>Корзина</strong><output id="total">0 ₽</output>
+    <button id="clear" type="button" disabled>Очистить</button>
+    <button data-ui="button" class="primary" id="open" type="button" disabled>Проверить заказ</button>
+  </div>
+  <dialog data-ui="modal" aria-labelledby="order"><h2 id="order">Проверка заказа</h2>
+    <p id="summary"></p><p>Это пример. Оплата отключена.</p>
+    <form method="dialog"><button autofocus>Вернуться</button></form>
+  </dialog>
+</section>
+<section id="account" data-ui="profile">
+  <h2>Профиль</h2>
+  <form id="profile">
+    <div class="row">
+      <label data-ui="input">Имя <input id="name" required maxlength="48" pattern=".*\S.*" autocomplete="nickname" value="Гость"></label>
+      <label data-ui="checkbox"><input type="checkbox" id="public">Показывать имя</label>
+      <button class="primary">Применить</button>
+    </div>
+    <p data-ui="notification" role="status" id="notice">На обложке подпись скрыта.</p>
+  </form>
+  <div data-ui="menu" class="context">
+    <button type="button" popovertarget="actions">Действия с профилем</button>
+    <div popover id="actions"><button id="restore" type="button">Вернуть исходные настройки</button></div>
+  </div>
+</section>
+<section id="stats">
+  <h2>Загрузки</h2>
+  <div class="row">
+    <label data-ui="calendar">На дату <input type="date" required id="day" value="2026-01-01"></label>
+    <button type="button" id="refresh"><svg data-ui="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Обновить</button>
+    <progress hidden data-ui="loader" aria-label="Обновление отчёта"></progress>
+  </div>
+  <div data-ui="skeleton" id="report" aria-busy="false">
+    <table data-ui="table"><caption>На 01.01.2026</caption>
+      <thead><tr><th scope="col">Обложка</th><th scope="col" aria-sort="none"><button type="button" id="sort">Загрузки ↕</button></th></tr></thead>
+      <tbody><tr><th scope="row">Хребет</th><td>12</td></tr><tr><th scope="row">Дюны</th><td>24</td></tr></tbody>
+    </table>
+    <figure data-ui="chart"><figcaption>Доля загрузок</figcaption>
+      <label>Хребет <meter min="0" max="36" value="12"></meter><span>33%</span></label>
+      <label>Дюны <meter min="0" max="36" value="24"></meter><span>67%</span></label>
+    </figure>
+  </div>
+  <p id="result" role="status"></p>
+</section>
+</main>
+</div>
+<nav class="dock" aria-label="Быстрый переход" data-ui="mobile"><a href="#studio">Обложка</a><a href="#basket">Корзина</a><a href="#account">Профиль</a></nav>
+<script src="ui.js"></script>
+<script src="../animations/motion.js"></script>
+</body>
+</html>
