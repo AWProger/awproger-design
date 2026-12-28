@@ -29,7 +29,7 @@ if __name__=='__main__':
     actual={(r['name'],r['label'],r['width'],r['theme']) for r in rows}
     if labels!={'source'}|{chr(65+i) for i in range(report['unique'])} or actual!=expected or len(rows)!=len(expected):
         raise SystemExit('Missing blind comparison across three interfaces')
-    if report['errors'] or any(r.get('flow') is not True for r in rows if r['width'] in (390,1440)):
+    if report['errors'] or any(r.get('flow') is not True for r in rows if r['width'] in (320,390,1440)):
         raise SystemExit('Resolve failed scenarios before release')
     out=Path(sys.argv[1]).resolve()
     if out.is_relative_to(root): raise ValueError('Use an external destination')

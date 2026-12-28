@@ -30,9 +30,16 @@ async function inspectFit(page,options={}){
       (e.scrollHeight>e.clientHeight+1&&['hidden','clip'].includes(s.overflowY)))issues.push({rule:'clipped-label',i})
    labels.push({lines:lines.length,marker:!!last?.star})
   }
+  const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
   function solid(c){
    const m=c.match(/^rgb\((\d+), (\d+), (\d+)\)$/)
-   return m?m.slice(1).map(Number):null
+   if(m)return m.slice(1).map(Number)
+   if(!ctx||!CSS.supports('color',c))return null
+   ctx.clearRect(0,0,1,1)
+   ctx.fillStyle=c
+   ctx.fillRect(0,0,1,1)
+   const [r,g,b,alpha]=ctx.getImageData(0,0,1,1).data
+   return alpha===255?[r,g,b]:null
   }
   function luminance(rgb){
    return rgb.map(v=>v/255).reduce((sum,v,i)=>sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0)
@@ -61,6 +68,15 @@ async function inspectFit(page,options={}){
    if(size<(cfg.minFont??13))issues.push({rule:'small-secondary',i})
    if(c===null)issues.push({rule:'manual-contrast',i})
    else if(c<(cfg.minContrast??4.5))issues.push({rule:'low-secondary-contrast',i})
+  }
+  for(const [i,e] of shown('button:disabled,button[aria-disabled=true]').entries()){
+   const s=getComputedStyle(e)
+   if(s.borderTopStyle==='dashed'&&parseFloat(s.borderTopWidth)>0)issues.push({rule:'dashed-disabled',i})
+  }
+  for(const [i,e] of shown('input[placeholder],textarea[placeholder]').entries()){
+   const s=getComputedStyle(e),hint=getComputedStyle(e,'::placeholder')
+   if(hint.color===s.color&&hint.fontStyle===s.fontStyle&&hint.fontWeight===s.fontWeight&&+hint.opacity===1)
+    issues.push({rule:'ambiguous-placeholder',i})
   }
   return {labels,secondary,issues}
  },options)

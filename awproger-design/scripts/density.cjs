@@ -92,7 +92,7 @@ function compare(before,after){
   if(!b)issues.push({rule:'missing-action',i});
   else {
    if(!a.blocked&&b.blocked)issues.push({rule:'disabled-action',i});
-   if(b.width<a.width-1||b.height<a.height-1)issues.push({rule:'smaller-target',i});
+   if(b.width<a.width-1||b.height<a.height-1)issues.push({rule:'smaller-target',i,width:b.width,height:b.height,blocked:b.blocked});
   }
  });
  const delta={};

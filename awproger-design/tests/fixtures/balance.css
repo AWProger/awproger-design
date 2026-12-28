@@ -1,0 +1,55 @@
+/* Fixture example only. Keep project palette and typeface. */
+body{padding-inline:clamp(12px,3vw,32px);line-height:1.35}
+header{padding:10px 0}
+header strong{font-size:18px;gap:8px}
+header span,.intro,#status,.meta{font-size:14px}
+h1{margin:16px 0 6px;font-size:clamp(23px,3vw,29px)}
+.intro{margin-bottom:14px}
+#status{margin:8px 0;font-variant-numeric:tabular-nums}
+button,input,textarea,select{min-height:44px;padding:8px 10px}
+button{font-size:14px}
+#apply{min-width:92px}
+button:disabled{opacity:1;background:var(--bg);border-color:var(--line);color:var(--muted);font-weight:400}
+::placeholder{opacity:1;color:var(--muted);font-style:italic}
+.tools{gap:8px;max-width:560px}
+.tools select{max-width:240px}
+#sounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:16px}
+.sound{padding:8px 10px;gap:10px}
+.sound button{width:94px;padding-inline:0}
+.sound button:disabled{border-color:transparent;background:transparent}
+.sound button:enabled{color:var(--accent);border-color:transparent;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.sound button:enabled::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid currentColor}
+.sound strong{font-size:15px}
+.sound svg{width:46px}
+.meta{font-variant-numeric:tabular-nums}
+td,th{padding:5px 10px;font-size:14px}
+td:nth-child(2){font-weight:600}
+td:nth-child(4),th:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child{color:var(--muted)}
+tbody tr:has(:checked){box-shadow:inset 3px 0 var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+input[type=checkbox]{min-height:28px;width:28px}
+#print :is(input,textarea,select){border-color:color-mix(in srgb,var(--muted) 55%,var(--line))}
+#print{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding:18px}
+#print label{min-width:0;font-size:14px;font-weight:600;gap:5px;align-content:end;margin:0}
+#print label:first-child,#print label:last-of-type{grid-column:1/-1}
+#print :is(input,textarea,select){width:100%;font-size:16px;font-weight:400}
+#print button{justify-self:start}
+#print #status{align-self:center}
+@media(max-width:640px){
+ #print{grid-template-columns:minmax(0,1fr);padding:0;gap:11px;background:transparent}
+ .sound{padding:7px 5px;gap:6px}
+ .sound svg{width:30px}
+ .sound strong{font-size:14px}
+ thead tr,tbody tr{grid-template-columns:34px minmax(102px,1.25fr) minmax(96px,1fr);gap:2px 6px;padding:5px 6px}
+ th,td{padding:0}
+ tr>:nth-child(3){grid-column:2;grid-row:2}
+ tr>:nth-child(4),tr>:nth-child(5){grid-column:3;text-align:right}
+ tr>:nth-child(4){grid-row:1}
+ tr>:nth-child(5){grid-row:2}
+ .tools select{max-width:none}
+ #print button{justify-self:stretch}
+ .sound button{width:90px}
+}
+@media(pointer:coarse){
+ input[type=checkbox]{width:32px;height:32px;outline-offset:2px}
+}

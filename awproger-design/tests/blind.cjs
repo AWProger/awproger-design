@@ -7,7 +7,10 @@ const {measure,compare}=require('../scripts/density.cjs')
 const {inspectFit,buttonState,compareButton}=require('../scripts/fit.cjs')
 const [dest,...args]=process.argv.slice(2)
 const markerArg=args.find(a=>a.startsWith('--markers='))
-const paths=args.filter(a=>a!==markerArg)
+const groupArg=args.find(a=>a.startsWith('--groups='))
+const groups=Number(groupArg?.slice(9)??2)
+const paths=args.filter(a=>a!==markerArg&&a!==groupArg)
+assert([2,3].includes(groups),'Expected 2 or 3 groups')
 const bind=new Set(markerArg?markerArg.split('=')[1].split(',').map(Number):[])
 assert([...bind].every(i=>Number.isInteger(i)&&i>0&&i<=paths.length),'Invalid marker entry')
 const cases=['catalog','orders','form']
@@ -25,6 +28,11 @@ async function exercise(p,name){
  }else if(name==='orders'){
   await p.selectOption('#filter','new')
   assert.equal(await count('tbody tr'),30)
+  await p.check('#all')
+  assert.equal(await count('tbody input:checked'),30)
+  await p.uncheck('#all')
+  assert.equal(await count('tbody input:checked'),0)
+  assert(await p.isDisabled('#apply'))
   for(let i=0;i<5;i++)await p.locator('tbody input').nth(i).check()
   await p.click('#apply')
   assert.match(await p.innerText('#status'),/4804/)
@@ -46,14 +54,14 @@ async function exercise(p,name){
  }
 }
 async function main(){
- assert(dest&&paths.length<=12,'Specify a new folder and up to 12 stylesheet paths')
+ assert(dest&&paths.length<=18,'Specify a new folder and up to 18 stylesheet paths')
  const dir=path.resolve(dest)
  assert(!dir.startsWith(path.resolve(__dirname,'..')+path.sep),'Store outside the skill')
  const css=paths.map(f=>fs.readFileSync(f,'utf8'))
  const keys={},rows=[]
  const hashes=css.map(t=>createHash('sha256').update(t).digest('hex'))
  const shuffled=css.map((_,i)=>i)
- for(let i=shuffled.length-1;i>0;i--){const j=randomInt(i+1);[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+
  const engine=process.env.AW_BROWSER||'chromium'
  const browser=await require('playwright')[engine].launch()
  try{
@@ -64,9 +72,10 @@ async function main(){
   page.on('pageerror',e=>errors.push(String(e)))
   const root=pathToFileURL(path.resolve(__dirname,'fixtures')+path.sep).href
   await page.route('**/*',r=>r.request().url().startsWith(root)?r.continue():r.abort())
-  for(const [n,name] of cases.entries()){
+  for(const name of cases){
+   for(let i=shuffled.length-1;i>0;i--){const j=randomInt(i+1);[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
    const labels=['source',...css.map((_,i)=>String.fromCharCode(65+i))]
-   const ids=[-1,...shuffled.slice(n% (css.length||1)),...shuffled.slice(0,n%(css.length||1))]
+   const ids=[-1,...shuffled]
    keys[name]=Object.fromEntries(labels.slice(1).map((l,i)=>[l,ids[i+1]+1]))
    for(const width of [390,1440,320,768,1024,1920])for(const theme of ['light','dark']){
     const height=width<600?844:900
@@ -106,20 +115,21 @@ async function main(){
       const on=await buttonState(page,'#apply')
       if(!i)enabledBase=on.fill
       row.enabledAccent=on.fill
+      row.states={off,on}
       if(enabledBase!==on.fill)issues.push({rule:'active-accent-changed'})
       issues.push(...compareButton(off,on).map(rule=>({rule})))
       if([390,1440].includes(width))await page.screenshot({path:path.join(dir,'shots','selected-'+key+'.png')})
       await first.uncheck()
       await page.evaluate(()=>window.scrollTo(0,0))
      }
-     if([390,1440].includes(width)){
+     if([320,390,1440].includes(width)){
       try{await exercise(page,name);row.flow=true}catch(e){row.flow=false;row.error=String(e).slice(0,240)}
      }
     }
    }
    console.log(engine,name,rows.length)
   }
-  fs.writeFileSync(path.join(dir,'key.json'),JSON.stringify({keys,hashes,markers:[...bind]},null,2))
+  fs.writeFileSync(path.join(dir,'key.json'),JSON.stringify({keys,hashes,groups,markers:[...bind]},null,2))
   fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify({engine,rows,errors,unique: new Set(hashes).size},null,2))
   assert(!errors.length && !rows.some(r=>r.flow===false),'See report for failed flows')
  }finally{await browser.close()}
