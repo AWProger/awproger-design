@@ -1,4 +1,4 @@
-AWProger Design 3.3.0 для Codex
+AWProger Design 3.4.0 для Codex
 
 1. Распакуйте архив. Скопируйте папку awproger-design целиком в каталог навыков. Если такая папка уже существует, сначала сохраните её копию.
 Windows    %USERPROFILE%\.codex\skills

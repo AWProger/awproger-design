@@ -12,10 +12,16 @@ button{font-size:14px}
 button:disabled{opacity:1;background:var(--bg);border-color:var(--line);color:var(--muted);font-weight:400}
 ::placeholder{opacity:1;color:var(--muted);font-style:italic}
 .tools{gap:8px;max-width:560px}
-.tools select{max-width:240px}
-#sounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:16px}
+.tools select{max-width:220px}
+.orders .tools{max-width:450px}
+.orders #retry{flex:none}
+@media(max-width:440px){
+ .orders .tools:has(#retry:not([hidden])) select{flex-basis:100%}
+}
+#sounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
 .sound{padding:8px 10px;gap:10px}
-.sound button{width:94px;padding-inline:0}
+.sound div{min-width:0;overflow-wrap:anywhere}
+.sound button{flex:none;width:94px;padding-inline:0}
 .sound button:disabled{border-color:transparent;background:transparent}
 .sound button:enabled{color:var(--accent);border-color:transparent;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .sound button:enabled::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid currentColor}
@@ -27,7 +33,7 @@ td:nth-child(2){font-weight:600}
 td:nth-child(4),th:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
 td:last-child{color:var(--muted)}
 tbody tr:has(:checked){box-shadow:inset 3px 0 var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
-input[type=checkbox]{min-height:28px;width:28px}
+input[type=checkbox]{min-height:28px;width:28px;padding:0}
 #print :is(input,textarea,select){border-color:color-mix(in srgb,var(--muted) 55%,var(--line))}
 #print{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding:18px}
 #print label{min-width:0;font-size:14px;font-weight:600;gap:5px;align-content:end;margin:0}
@@ -35,6 +41,9 @@ input[type=checkbox]{min-height:28px;width:28px}
 #print :is(input,textarea,select){width:100%;font-size:16px;font-weight:400}
 #print button{justify-self:start}
 #print #status{align-self:center}
+@media(max-width:799px){
+ #sounds{grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:640px){
  #print{grid-template-columns:minmax(0,1fr);padding:0;gap:11px;background:transparent}
  .sound{padding:7px 5px;gap:6px}
@@ -46,8 +55,8 @@ input[type=checkbox]{min-height:28px;width:28px}
  tr>:nth-child(4),tr>:nth-child(5){grid-column:3;text-align:right}
  tr>:nth-child(4){grid-row:1}
  tr>:nth-child(5){grid-row:2}
- .tools select{max-width:none}
  #print button{justify-self:stretch}
+ #print :is(input,textarea,select){max-width:100%}
  .sound button{width:90px}
 }
 @media(pointer:coarse){

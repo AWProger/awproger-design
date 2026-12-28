@@ -19,7 +19,8 @@ if __name__=='__main__':
     if len(sys.argv)!=3: raise SystemExit("Usage: python release.py OUTPUT.zip BLIND_REPORT.json")
     report=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8-sig"))
     import runpy
-    summarize=runpy.run_path(str(root/'awproger-design/tests/series.py'))['summarize']
+    series=runpy.run_path(str(root/'awproger-design/tests/series.py'))
+    summarize,label_for=series['summarize'],series['label_for']
     summary=summarize(Path(sys.argv[2]).resolve().parent)
     print('Series medians:',{k:r['median'] for k,r in summary.items()})
     rows=report['rows']
@@ -27,7 +28,7 @@ if __name__=='__main__':
     expected={(case,label,width,theme) for case in ('catalog','orders','form') for label in labels
               for width in (320,390,768,1024,1440,1920) for theme in ('light','dark')}
     actual={(r['name'],r['label'],r['width'],r['theme']) for r in rows}
-    if labels!={'source'}|{chr(65+i) for i in range(report['unique'])} or actual!=expected or len(rows)!=len(expected):
+    if labels!={'source'}|{label_for(i) for i in range(report['unique'])} or actual!=expected or len(rows)!=len(expected):
         raise SystemExit('Missing blind comparison across three interfaces')
     if report['errors'] or any(r.get('flow') is not True for r in rows if r['width'] in (320,390,1440)):
         raise SystemExit('Resolve failed scenarios before release')

@@ -5,12 +5,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {pathToFileURL}=require('node:url'),{randomInt,createHash}=require('node:crypto')
 const {measure,compare}=require('../scripts/density.cjs')
 const {inspectFit,buttonState,compareButton}=require('../scripts/fit.cjs')
+const {inspectLayout,triage}=require('../scripts/stability.cjs')
 const [dest,...args]=process.argv.slice(2)
 const markerArg=args.find(a=>a.startsWith('--markers='))
 const groupArg=args.find(a=>a.startsWith('--groups='))
 const groups=Number(groupArg?.slice(9)??2)
 const paths=args.filter(a=>a!==markerArg&&a!==groupArg)
-assert([2,3].includes(groups),'Expected 2 or 3 groups')
+assert([2,3,4].includes(groups),'Expected 2, 3 or 4 groups')
 const bind=new Set(markerArg?markerArg.split('=')[1].split(',').map(Number):[])
 assert([...bind].every(i=>Number.isInteger(i)&&i>0&&i<=paths.length),'Invalid marker entry')
 const cases=['catalog','orders','form']
@@ -54,7 +55,7 @@ async function exercise(p,name){
  }
 }
 async function main(){
- assert(dest&&paths.length<=18,'Specify a new folder and up to 18 stylesheet paths')
+ assert(dest&&paths.length<=40,'Specify a new folder and up to 40 stylesheet paths')
  const dir=path.resolve(dest)
  assert(!dir.startsWith(path.resolve(__dirname,'..')+path.sep),'Store outside the skill')
  const css=paths.map(f=>fs.readFileSync(f,'utf8'))
@@ -74,7 +75,7 @@ async function main(){
   await page.route('**/*',r=>r.request().url().startsWith(root)?r.continue():r.abort())
   for(const name of cases){
    for(let i=shuffled.length-1;i>0;i--){const j=randomInt(i+1);[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
-   const labels=['source',...css.map((_,i)=>String.fromCharCode(65+i))]
+   const labels=['source',...css.map((_,i)=>(i>=26?'A':'')+String.fromCharCode(65+i%26))]
    const ids=[-1,...shuffled]
    keys[name]=Object.fromEntries(labels.slice(1).map((l,i)=>[l,ids[i+1]+1]))
    for(const width of [390,1440,320,768,1024,1920])for(const theme of ['light','dark']){
@@ -106,6 +107,9 @@ async function main(){
      const fit=await inspectFit(page,{secondary:'.meta,.intro,#status,.sound strong,td:last-child'})
      row.fit=fit
      issues.push(...fit.issues)
+     row.layout=await inspectLayout(page,{
+      titles:'.sound strong',filter:'#filter',action:'#apply',count:'#status',primary:'[data-accent]'
+     })
      rows.push(row)
      if([390,1440].includes(width))await page.screenshot({path:path.join(dir,'shots',key+'.png')})
      if(name==='orders'){
@@ -125,6 +129,7 @@ async function main(){
      if([320,390,1440].includes(width)){
       try{await exercise(page,name);row.flow=true}catch(e){row.flow=false;row.error=String(e).slice(0,240)}
      }
+     row.review=triage(row,row.layout)
     }
    }
    console.log(engine,name,rows.length)
