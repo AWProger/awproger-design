@@ -4,7 +4,12 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url'),{randomInt,createHash}=require('node:crypto')
 const {measure,compare}=require('../scripts/density.cjs')
-const [dest,...paths]=process.argv.slice(2)
+const {inspectFit,buttonState,compareButton}=require('../scripts/fit.cjs')
+const [dest,...args]=process.argv.slice(2)
+const markerArg=args.find(a=>a.startsWith('--markers='))
+const paths=args.filter(a=>a!==markerArg)
+const bind=new Set(markerArg?markerArg.split('=')[1].split(',').map(Number):[])
+assert([...bind].every(i=>Number.isInteger(i)&&i>0&&i<=paths.length),'Invalid marker entry')
 const cases=['catalog','orders','form']
 async function exercise(p,name){
  const count=q=>p.locator(q).count()
@@ -46,6 +51,7 @@ async function main(){
  assert(!dir.startsWith(path.resolve(__dirname,'..')+path.sep),'Store outside the skill')
  const css=paths.map(f=>fs.readFileSync(f,'utf8'))
  const keys={},rows=[]
+ const hashes=css.map(t=>createHash('sha256').update(t).digest('hex'))
  const shuffled=css.map((_,i)=>i)
  for(let i=shuffled.length-1;i>0;i--){const j=randomInt(i+1);[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
  const engine=process.env.AW_BROWSER||'chromium'
@@ -66,21 +72,46 @@ async function main(){
     const height=width<600?844:900
     await page.setViewportSize({width,height})
     await page.emulateMedia({colorScheme:theme})
-    let base
+    let base,enabledBase
     for(const [i,label] of labels.entries()){
      const key=name+'-'+label+'-'+theme+'-'+width
      await page.goto(root+name+'.html')
      if(i)await page.addStyleTag({content:css[ids[i]]})
+     if(name==='form'&&bind.has(ids[i]+1))await page.evaluate(()=>{
+      for(const f of document.querySelectorAll('#print [required]')){
+       const t=f.parentElement.firstChild
+       t.data=t.data.replace(/ +\*$/,'\u00a0*')
+      }
+     })
      await page.evaluate(()=>window.scrollTo(0,0))
      const sample=await measure(page,{items:'[data-unit]',accent:'[data-accent]',theme,roles:{
       primary:{selector:'[data-accent]',maxHeight:56,maxFont:20},title:{selector:'h1',maxFont:width<600?34:44},
       row:{selector:'[data-unit]',maxShare:.23}}})
      if(!i)base=sample
      const {delta,issues}=compare(base,sample)
+     // The order action starts disabled. Compare brand color after selection.
+     if(name==='orders')for(const issue of issues)
+      if(issue.rule==='accent-changed')issue.rule='disabled-fill-changed'
      const row={key,name,label,width,theme,total:sample.total,full:sample.full,coverage:sample.coverage,firstY:sample.firstY,
        density:sample.density,accent:sample.accent,delta,issues}
+     const fit=await inspectFit(page,{secondary:'.meta,.intro,#status,.sound strong,td:last-child'})
+     row.fit=fit
+     issues.push(...fit.issues)
      rows.push(row)
      if([390,1440].includes(width))await page.screenshot({path:path.join(dir,'shots',key+'.png')})
+     if(name==='orders'){
+      const off=await buttonState(page,'#apply')
+      const first=page.locator('tbody input').first()
+      await first.check()
+      const on=await buttonState(page,'#apply')
+      if(!i)enabledBase=on.fill
+      row.enabledAccent=on.fill
+      if(enabledBase!==on.fill)issues.push({rule:'active-accent-changed'})
+      issues.push(...compareButton(off,on).map(rule=>({rule})))
+      if([390,1440].includes(width))await page.screenshot({path:path.join(dir,'shots','selected-'+key+'.png')})
+      await first.uncheck()
+      await page.evaluate(()=>window.scrollTo(0,0))
+     }
      if([390,1440].includes(width)){
       try{await exercise(page,name);row.flow=true}catch(e){row.flow=false;row.error=String(e).slice(0,240)}
      }
@@ -88,8 +119,8 @@ async function main(){
    }
    console.log(engine,name,rows.length)
   }
-  fs.writeFileSync(path.join(dir,'key.json'),JSON.stringify({keys,hashes:css.map(t=>createHash('sha256').update(t).digest('hex'))},null,2))
-  fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify({engine,rows,errors},null,2))
+  fs.writeFileSync(path.join(dir,'key.json'),JSON.stringify({keys,hashes,markers:[...bind]},null,2))
+  fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify({engine,rows,errors,unique: new Set(hashes).size},null,2))
   assert(!errors.length && !rows.some(r=>r.flow===false),'See report for failed flows')
  }finally{await browser.close()}
 }

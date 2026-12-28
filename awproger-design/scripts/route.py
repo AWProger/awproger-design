@@ -36,6 +36,7 @@ def route(text):
     if not modes:modes=['DESIGN']
     mods=set(m for k in modes for m in RULES[k][1].split())
     if set(modes) & {'REDESIGN','VISUAL-QA'}:mods.add('density')
+    if set(modes) & {'REDESIGN','VISUAL-QA','COMPACT','DASHBOARD'} or re.search('звёздоч|звездоч|второстепенн|обязательн.*пол|форм[ауы]|недоступн.*кноп',t):mods.add('fit')
     if 'кноп' in t or 'ссылк' in t:mods.add('controls')
     return dict(modes=modes,modules=sorted('references/'+m+'.md' for m in mods),
                 read_only=bool({'AUDIT','CRITIQUE','COMPARE','MOTION-REVIEW'} & set(modes)) or ('REFERENCE' in modes and not re.search('внедри|реализуй|добавь|переработай',t)))
