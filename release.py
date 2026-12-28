@@ -16,6 +16,17 @@ def read_public(name, digest):
     return data
 
 if __name__=='__main__':
+    if len(sys.argv)!=3: raise SystemExit("Usage: python release.py OUTPUT.zip BLIND_REPORT.json")
+    report=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8-sig"))
+    rows=report['rows']
+    labels={r['label'] for r in rows}
+    expected={(case,label,width,theme) for case in ('catalog','orders','form') for label in labels
+              for width in (320,390,768,1024,1440,1920) for theme in ('light','dark')}
+    actual={(r['name'],r['label'],r['width'],r['theme']) for r in rows}
+    if not {'source','A','B'} <= labels or actual!=expected or len(rows)!=len(expected):
+        raise SystemExit('Missing blind comparison across three interfaces')
+    if report['errors'] or any(r.get('flow') is not True for r in rows if r['width'] in (390,1440)):
+        raise SystemExit('Resolve failed scenarios before release')
     out=Path(sys.argv[1]).resolve()
     if out.is_relative_to(root): raise ValueError('Use an external destination')
     files=json.loads((root/'public-files.json').read_text(encoding='utf8'))

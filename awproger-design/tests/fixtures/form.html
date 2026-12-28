@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новый тираж | Оттиск</title>
+<link rel="stylesheet" href="base.css">
+<script defer src="app.js"></script>
+</head>
+<body class="form">
+<header><strong><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l16-5 5 17-16 5zM9 24v4h19V11M11 12l7-2M12 16l7-2"/></svg>Оттиск</strong><span>Демо</span></header>
+<main><h1>Новый тираж</h1>
+<p class="intro">Укажите параметры печати. Обязательные поля отмечены звёздочкой.</p>
+<form id="print" novalidate>
+<label data-unit>Название издания для обложки *<input id="name" required placeholder="Северный маршрут" aria-describedby="name-error"><small id="name-error"></small></label>
+<label data-unit>Внутренний номер издательского проекта *<input id="project" required placeholder="СМ-248" aria-describedby="project-error"><small id="project-error"></small></label>
+<label data-unit>Формат готового издания после обрезки<select><option>А5 (148 × 210 мм)</option><option>А4 (210 × 297 мм)</option></select></label>
+<label data-unit>Количество экземпляров для первого тиража *<input type="number" min="1" value="200" required aria-label="Количество экземпляров, обязательно"><small></small></label>
+<label data-unit>Тип бумаги для внутренних страниц<select><option>Белая офсетная, 90 г/м²</option><option>Кремовая, 100 г/м²</option></select></label>
+<label data-unit>Дополнительные требования к цветопередаче и контрольному образцу<textarea rows="2" placeholder="Пожелания к печати"></textarea></label>
+<button id="save" data-accent>Сохранить параметры</button>
+<p role="status" id="status"></p></form>
+</main></body></html>

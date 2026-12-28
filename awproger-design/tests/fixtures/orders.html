@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заказы | Мастерская</title>
+<link rel="stylesheet" href="base.css">
+<script defer src="app.js"></script>
+</head>
+<body class="orders">
+<header><strong><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l12-6 12 6v13l-12 6-12-6zM4 10l12 6 12-6M16 16v13M10 7l12 6v5"/></svg>Мастерская</strong><span>Демо</span></header>
+<main><h1>Заказы</h1>
+<p class="intro">Выберите заказы, готовые к передаче в доставку.</p>
+<div class="tools">
+<select id="filter" aria-label="Статус заказа"><option value="all">Все заказы</option><option value="new">Новые</option><option value="done">Переданы</option></select>
+<button data-accent id="apply" disabled>Передать</button>
+<button id="retry" hidden>Повторить</button>
+</div>
+<p role="status" id="status">40 заказов</p>
+<table><thead><tr><th><input type="checkbox" id="all" aria-label="Выбрать доступные"></th><th>Заказ</th><th>Изделие</th><th>Сумма</th><th>Статус</th></tr></thead><tbody></tbody></table>
+</main></body></html>

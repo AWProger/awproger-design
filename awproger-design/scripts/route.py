@@ -1,7 +1,7 @@
 """Optional offline hint: python route.py "request". No file changes or LLM calls."""
 import re, sys, json
 RULES = {
- 'COMPACT':('сделай компактнее|уплотни интерфейс','layout adaptive'),
+ 'COMPACT':('сделай компактнее|уплотни интерфейс|плотность интерфейса|крупные кнопки','layout adaptive density'),
  'ORIGINAL':('убери признаки ии|против шаблонов','inspect direction'),
  'PREMIUM':('визуально дороже|усиль характер','direction craft-review'),
  'CRITIQUE':('дизайнерскую критику|критика дизайна','inspect review craft-review'),
@@ -35,6 +35,7 @@ def route(text):
     if 'кноп' in t and not modes:modes=['POLISH']
     if not modes:modes=['DESIGN']
     mods=set(m for k in modes for m in RULES[k][1].split())
+    if set(modes) & {'REDESIGN','VISUAL-QA'}:mods.add('density')
     if 'кноп' in t or 'ссылк' in t:mods.add('controls')
     return dict(modes=modes,modules=sorted('references/'+m+'.md' for m in mods),
                 read_only=bool({'AUDIT','CRITIQUE','COMPARE','MOTION-REVIEW'} & set(modes)) or ('REFERENCE' in modes and not re.search('внедри|реализуй|добавь|переработай',t)))
