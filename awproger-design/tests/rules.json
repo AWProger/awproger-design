@@ -1,0 +1,51 @@
+[
+  {
+    "scope": "*",
+    "target": "scene",
+    "state": "reduced-motion",
+    "property": "movement",
+    "value": "static"
+  },
+  {
+    "scope": "*",
+    "target": "audit",
+    "state": "read-only",
+    "property": "writes",
+    "value": "off"
+  },
+  {
+    "scope": "*",
+    "target": "preference",
+    "state": "no-consent",
+    "property": "persistence",
+    "value": "off"
+  },
+  {
+    "scope": "*",
+    "target": "concept",
+    "state": "new-large",
+    "property": "count",
+    "value": "3"
+  },
+  {
+    "scope": "*",
+    "target": "concept",
+    "state": "redesign-large",
+    "property": "minimum",
+    "value": "2"
+  },
+  {
+    "scope": "*",
+    "target": "page",
+    "state": "light",
+    "property": "surface",
+    "value": "muted-light"
+  },
+  {
+    "scope": "*",
+    "target": "page",
+    "state": "dark",
+    "property": "surface",
+    "value": "dark"
+  }
+]
